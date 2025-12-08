@@ -1,5 +1,4 @@
-
-{{-- resources/views/superadmin/requests.blade.php --}}
+{{-- resources/views/admin/categories.blade.php --}}
 @php
     $layout = auth()->user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin';
     $routePrefix = auth()->user()->isSuperAdmin() ? 'superadmin' : 'admin';
@@ -38,7 +37,8 @@
                 </button>
             </div>
             
-            <form action="{{ route('superadmin.categories.store') }}" method="POST" class="space-y-4">
+            <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+            <form action="{{ route($routePrefix . '.categories.store') }}" method="POST" class="space-y-4">
                 @csrf
                 
                 <div>
@@ -97,8 +97,8 @@
 
     <!-- Search and Filters -->
     <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
-        <form action="{{ route('superadmin.categories') }}" method="GET" class="space-y-4">
-            <!-- TAMBAH INI -->
+        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+        <form action="{{ route($routePrefix . '.categories') }}" method="GET" class="space-y-4">
             <input type="hidden" name="per_page" value="{{ $perPage }}">
             
             <div class="flex flex-col md:flex-row gap-4">
@@ -124,7 +124,8 @@
                         Filter
                     </button>
                     
-                    <a href="{{ route('superadmin.categories') }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk clear link -->
+                    <a href="{{ route($routePrefix . '.categories') }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
                         Clear
                     </a>
                 </div>
@@ -183,8 +184,9 @@
                                 </span>
                                 
                                 <!-- Quick status buttons -->
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
                                 <div class="ml-2 flex space-x-1">
-                                    <form action="{{ route('superadmin.categories.update', $category->id) }}" method="POST">
+                                    <form action="{{ route($routePrefix . '.categories.update', $category->id) }}" method="POST">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="name" value="{{ $category->name }}">
                                         <button type="submit" name="status" value="approved" 
@@ -194,7 +196,7 @@
                                         </button>
                                     </form>
                                     
-                                    <form action="{{ route('superadmin.categories.update', $category->id) }}" method="POST">
+                                    <form action="{{ route($routePrefix . '.categories.update', $category->id) }}" method="POST">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="name" value="{{ $category->name }}">
                                         <button type="submit" name="status" value="rejected" 
@@ -226,13 +228,15 @@
                         <td class="px-6 py-4">
                             <div class="flex items-center space-x-2">
                                 <!-- Edit -->
-                                <a href="{{ route('superadmin.categories.edit', $category->id) }}" 
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk edit link -->
+                                <a href="{{ route($routePrefix . '.categories.edit', $category->id) }}" 
                                    class="text-blue-600 hover:text-blue-800" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 
                                 <!-- Delete -->
-                                <form action="{{ route('superadmin.categories.delete', $category->id) }}" 
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk delete form -->
+                                <form action="{{ route($routePrefix . '.categories.delete', $category->id) }}" 
                                       method="POST" 
                                       onsubmit="return confirm('Delete this category?')"
                                       class="inline">
@@ -298,7 +302,6 @@
 </div>
 
 <script>
-// Categories specific functions
 function changePerPage(value) {
     const url = new URL(window.location.href);
     url.searchParams.set('per_page', value);

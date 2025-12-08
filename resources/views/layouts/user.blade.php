@@ -4,12 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') - Kutipin.in</title>
+    
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
     {{-- Menggunakan Tailwind CSS dari CDN --}}
     <script src="https://cdn.tailwindcss.com"></script>
     {{-- Menggunakan Font Awesome untuk ikon --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
+        /* APPLY FONT KE SELURUH SITE */
+body {
+        font-family: 'Open Sans', sans-serif;
+        color: #35302D !important; /* Default color baru */
+    }
+    
+    /* Biar heading juga ikut warna default */
+    h1, h2, h3, h4, h5, h6 {
+        color: #35302D;
+    }
+    
+    /* Override warna hitam Tailwind default */
+    .text-black, 
+    .text-gray-900, 
+    .text-gray-800 {
+        color: #35302D !important;
+    }
+    
+    .quote-text {
+        font-family: 'Lora', serif;
+    }
+        
+        /* Atau bisa juga dengan class lebih spesifik */
+        .font-lora {
+            font-family: 'Lora', serif;
+        }
+        
+        .font-opensans {
+            font-family: 'Open Sans', sans-serif;
+        }
+        
+        /* Gaya kustom untuk memastikan box-shadow dan warna footer sesuai gambar */
+        /* Warna background krem/cokelat muda: #E8E5DF */
+        .footer-minimal {
+            background-color: #E8E5DF; 
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        }
         /* Gaya kustom untuk memastikan box-shadow dan warna footer sesuai gambar */
         /* Warna background krem/cokelat muda: #E8E5DF */
         .footer-minimal {
@@ -61,18 +104,18 @@
                 {{-- Logo --}}
                 <div class="flex items-center space-x-8">
                     <a href="{{ Auth::check() ? route('user.dashboard') : route('welcome') }}" class="flex items-center">
-                        <img src="{{ asset('/storage/img/logo.png') }}" alt="Kutipin Logo" class="h-10 w-auto mr-2">
+                        <img src="{{ asset('https://res.cloudinary.com/dq0kdch2r/image/upload/v1765085967/Asset_32x_1-removebg-preview_lwtx2m.png') }}" alt="Kutipin Logo" class="h-10 w-auto mr-2">
                     </a>
                     
                     {{-- Navigasi Desktop (Hanya untuk user yang login) --}}
                     @auth
                     <div class="hidden md:flex items-center space-x-6">
                         <a href="{{ route('user.dashboard') }}" 
-                           class="text-sm font-medium {{ request()->routeIs('user.dashboard') ? 'text-gray-900' : 'text-gray-700 hover:text-indigo-600' }}">
+                           class="text-sm font-medium {{ request()->routeIs('user.dashboard') ? 'text-gray-900' : 'text-gray-700 hover:text-[#a2916d]' }}">
                             Quotes
                         </a>
                         <a href="{{ route('user.explore') }}" 
-                           class="px-3 py-2 text-sm font-medium {{ request()->routeIs('user.explore') ? 'text-gray-900' : 'text-gray-700 hover:text-indigo-600' }}">
+                           class="px-3 py-2 text-sm font-medium {{ request()->routeIs('user.explore') ? 'text-gray-900' : 'text-gray-700 hover:text-[#a2916d]' }}">
                             Explore
                         </a>
                         
@@ -307,13 +350,13 @@
                 {{-- Logo dan Copyright --}}
                 <div class="flex items-center space-x-8 mb-4 md:mb-0">
                     <a href="{{ Auth::check() ? route('user.dashboard') : route('welcome') }}" class="flex items-center">
-                        <img src="{{ asset('/storage/img/logo.png') }}" alt="Kutipin Logo" class="h-10 w-auto mr-2">
+                        <img src="{{ asset('https://res.cloudinary.com/dq0kdch2r/image/upload/v1765085967/Asset_32x_1-removebg-preview_lwtx2m.png') }}" alt="Kutipin Logo" class="h-10 w-auto mr-2">
                     </a>
                 </div>
                 
                 {{-- Copyright --}}
                 <div class="mb-4 md:mb-0">
-                    <span class="text-gray-700 font-medium">Kutipin © {{ date('Y') }}. All rights reserved.</span>
+                    <span class="text-gray-500 text-sm font-medium">Kutipin © {{ date('Y') }}. All rights reserved.</span>
                 </div>
                 
                 {{-- Navigasi Footer --}}

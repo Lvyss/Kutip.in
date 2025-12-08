@@ -155,9 +155,7 @@ class RequestController extends Controller
         }
         
         $quote->update($updateData);
-        
-        return redirect()->route('superadmin.quotes')
-            ->with('success', 'Quote updated successfully!');
+        return back()->with('success', 'Quote updated successfully!');
     }
 
     public function deleteQuote($id)
@@ -218,7 +216,7 @@ class RequestController extends Controller
             'type' => 'required|in:' . implode(',', $this->validTypes),
             'description' => 'nullable|string|max:2000',
             'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
-            'cover_image_url' => 'nullable|url',
+            'cover_image_url' => 'nullable|string',
             'status' => 'required|in:pending,approved,rejected',
             'added_by' => 'required|exists:users,id'
         ]);
@@ -264,7 +262,7 @@ class RequestController extends Controller
             'type' => 'required|in:' . implode(',', $this->validTypes),
             'description' => 'nullable|string|max:2000',
             'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
-            'cover_image_url' => 'nullable|url',
+            'cover_image_url' => 'nullable|string',
             'status' => 'required|in:pending,approved,rejected'
         ]);
         
@@ -290,8 +288,7 @@ class RequestController extends Controller
         
         $source->update($updateData);
         
-        return redirect()->route('superadmin.sources')
-            ->with('success', 'Source updated successfully!');
+       return back()->with('success', 'Source updated successfully!');
     }
     
     public function deleteSource($id)

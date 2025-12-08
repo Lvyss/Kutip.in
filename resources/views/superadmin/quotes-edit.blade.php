@@ -1,4 +1,10 @@
-@extends('layouts.superadmin')
+{{-- resources/views/admin/edit-quote.blade.php --}}
+@php
+    $layout = auth()->user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin';
+    $routePrefix = auth()->user()->isSuperAdmin() ? 'superadmin' : 'admin';
+@endphp
+
+@extends($layout)
 
 @section('title', 'Edit Quote')
 @section('subtitle', 'Update quote details')
@@ -11,7 +17,7 @@
             <nav class="flex mb-4" aria-label="Breadcrumb">
                 <ol class="flex items-center space-x-2">
                     <li>
-                        <a href="{{ route('superadmin.dashboard') }}" class="text-gray-400 hover:text-gray-500">
+                        <a href="{{ route($routePrefix . '.dashboard') }}" class="text-gray-400 hover:text-gray-500">
                             <i class="fas fa-home"></i>
                         </a>
                     </li>
@@ -19,7 +25,7 @@
                         <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
                     </li>
                     <li>
-                        <a href="{{ route('superadmin.quotes') }}" class="text-gray-400 hover:text-gray-500">
+                        <a href="{{ route($routePrefix . '.quotes') }}" class="text-gray-400 hover:text-gray-500">
                             Quotes
                         </a>
                     </li>
@@ -53,7 +59,8 @@
             <div class="lg:col-span-2">
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                     <div class="p-6">
-                        <form action="{{ route('superadmin.quotes.update', $quote->id) }}" method="POST" id="editQuoteForm">
+                        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+                        <form action="{{ route($routePrefix . '.quotes.update', $quote->id) }}" method="POST" id="editQuoteForm">
                             @csrf
                             @method('PUT')
                             
@@ -72,7 +79,7 @@
                                         required
                                         data-autosize>{{ old('quote_text', $quote->quote_text) }}</textarea>
                                     <div class="absolute bottom-2 right-2 text-xs text-gray-400">
-                                        <span id="charCount">0</span>/500
+                                        <span id="charCount">{{ strlen(old('quote_text', $quote->quote_text)) }}</span>/500
                                     </div>
                                 </div>
                             </div>
@@ -188,8 +195,9 @@
                             
                             <!-- Action Buttons -->
                             <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk cancel link -->
                                 <a 
-                                    href="{{ route('superadmin.quotes') }}" 
+                                    href="{{ route($routePrefix . '.quotes') }}" 
                                     class="px-5 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition duration-150 ease-in-out"
                                 >
                                     Cancel
@@ -271,7 +279,6 @@ document.addEventListener('DOMContentLoaded', function() {
         // Character counter
         const charCount = document.getElementById('charCount');
         if (charCount) {
-            charCount.textContent = textarea.value.length;
             textarea.addEventListener('input', function() {
                 charCount.textContent = this.value.length;
             });

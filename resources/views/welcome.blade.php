@@ -12,15 +12,15 @@
                 
                 {{-- Input Search --}}
                 <div class="flex-grow relative">
-                    <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <i class="fas fa-search absolute left-4 top-1/2 text-sm transform -translate-y-1/2 text-gray-400"></i>
                     <input type="text" 
                            placeholder="Find quotes by keyword, source..." 
-                           class="w-full pl-12 pr-4 py-3 border-2 bg-white border-gray-200 rounded-lg text-base focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                           class="w-full pl-12 pr-4 py-2 border-[1px] bg-[#FAF8F6] border-[#35302d]/15 rounded-lg text-sm focus:ring-[#a2916d] focus:border-[#a2916d] transition-all">
                 </div>
 
                 {{-- Filter Sources --}}
                 <div class="relative w-full md:w-48 flex-shrink-0">
-                    <select class="appearance-none w-full py-3 pl-4 pr-10 border-2 bg-white border-gray-200 rounded-lg text-sm text-gray-700 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer">
+                    <select class="appearance-none w-full py-2 pl-4 pr-10 border-[1px] bg-[#FAF8F6] border-[#35302d]/15 rounded-lg text-sm text-[#676462] focus:ring-[#a2916d] focus:border-[#a2916d] cursor-pointer">
                         <option value="">All Sources</option>
                         <option value="figure">Figure / Person</option>
                         <option value="book">Book</option>
@@ -28,14 +28,13 @@
                         <option value="series">Series</option>
                         <option value="manga">Anime/Manga</option>
                         <option value="game">Game</option>
-                        <option value="other">Other</option>
                     </select>
                     <i class="fas fa-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs pointer-events-none"></i>
                 </div>
                 
                 {{-- Filter Categories --}}
                 <div class="relative w-full md:w-48 flex-shrink-0">
-                    <select class="appearance-none w-full py-3 pl-4 pr-10 border-2 bg-white border-gray-200 rounded-lg text-sm text-gray-700 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer">
+                    <select class="appearance-none w-full py-2 pl-4 pr-10 border-[1px] bg-[#FAF8F6] border-[#35302d]/15 rounded-lg text-sm text-[#676462] focus:ring-[#a2916d] focus:border-[#a2916d] cursor-pointer">
                         <option value="">All Categories</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->slug }}">{{ $category->name }}</option>
@@ -47,8 +46,8 @@
                 {{-- Search Button --}}
                 <button type="button" 
                         onclick="showAuthModal('login')"
-                        class="w-full md:w-auto flex items-center justify-center px-6 py-3 bg-[#E8E5DF] text-gray-800 font-semibold rounded-lg hover:bg-[#D5D2CC] transition-colors flex-shrink-0">
-                    <i class="fas fa-search mr-2"></i> Search
+                        class="w-full text-sm md:w-auto flex items-center justify-center px-6 py-2 border-[1px] bg-[#EBE5DA] border-[#35302d]/15 text-[#676462]  rounded-lg hover:bg-[#D5D2CC] transition-colors flex-shrink-0">
+                    <i class="fas fa-search mr-2 "></i> Search
                 </button>
                 
             </form>
@@ -77,7 +76,7 @@
         {{-- MASONRY GRID --}}
         <div class="masonry-grid mb-10">
             @foreach($quotes as $quote)
-            <div class="mb-6 break-inside-avoid"> 
+            <div class="mb-3 break-inside-avoid"> 
                 <div class="bg-white p-4 border border-gray-200 rounded-lg transition-all duration-200 hover:shadow-md">
                     
                     <div class="flex space-x-4">
@@ -97,7 +96,7 @@
                         
                         {{-- Content --}}
                         <div class="flex-grow min-w-0">
-                            <p class="text-sm font-medium text-gray-700 leading-relaxed mb-1.5">
+                            <p class="text-sm quote-text font-medium text-gray-700 leading-relaxed mb-1.5">
                                 "{{ Str::limit($quote->quote_text, 150) }}"
                             </p>
                             <p class="text-xs text-gray-900 font-semibold mb-2">
@@ -129,7 +128,7 @@
                                 @endphp
                                 
                                 {{-- Source Type --}}
-                                <span class="text-amber-600 cursor-pointer hover:text-amber-800"
+                                <span class="text-[#B48740] cursor-pointer hover:text-amber-800"
                                       onclick="showAuthModal('login')">
                                     {{ $typeTag }}
                                 </span>
@@ -137,7 +136,7 @@
                                 {{-- Category --}}
                                 @if($quote->category)
                                     <span class="text-gray-400">,</span>
-                                    <span class="text-amber-600 cursor-pointer hover:text-amber-800"
+                                    <span class="text-[#B48740] cursor-pointer hover:text-amber-800"
                                           onclick="showAuthModal('login')">
                                         {{ strtolower($quote->category->name) }}
                                     </span>
@@ -155,23 +154,7 @@
                         </div>
                     </div>
                     
-                    {{-- Action Buttons (Overlay for guest) --}}
-                    <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
-                        <div class="flex space-x-3">
-                            <button onclick="showAuthModal('login')"
-                                    class="flex items-center text-xs text-gray-500 hover:text-[#a2916d] transition-colors">
-                                <i class="far fa-heart mr-1"></i> Like
-                            </button>
-                            <button onclick="showAuthModal('login')"
-                                    class="flex items-center text-xs text-gray-500 hover:text-[#a2916d] transition-colors">
-                                <i class="far fa-bookmark mr-1"></i> Save
-                            </button>
-                        </div>
-                        <button onclick="showAuthModal('login')"
-                                class="text-xs text-gray-500 hover:text-[#a2916d] transition-colors">
-                            <i class="fas fa-ellipsis-h"></i>
-                        </button>
-                    </div>
+
                 </div>
             </div>
             @endforeach
@@ -190,7 +173,7 @@
         {{-- EMPTY STATE --}}
         <div class="bg-gradient-to-br from-gray-50 to-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
             <div class="w-24 h-24 rounded-full bg-gradient-to-r from-indigo-100 to-purple-100 flex items-center justify-center mx-auto mb-6">
-                <i class="fas fa-feather text-indigo-500 text-3xl"></i>
+                <i class="fas fa-feather text-[#a2916d] text-3xl"></i>
             </div>
             
             <h3 class="text-2xl font-bold text-gray-800 mb-3">The Garden is Quiet</h3>
@@ -204,7 +187,7 @@
                     <i class="fas fa-sign-in-alt mr-2"></i> Login to Browse
                 </button>
                 <button onclick="showAuthModal('register')"
-                        class="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-lg font-semibold hover:shadow-lg transition-all transform hover:-translate-y-1">
+                        class="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-[#a2916d] to-purple-500 text-white rounded-lg font-semibold hover:shadow-lg transition-all transform hover:-translate-y-1">
                     <i class="fas fa-seedling mr-2"></i> Plant Your First Quote
                 </button>
             </div>
@@ -288,7 +271,7 @@
 <style>
     /* Masonry Grid Styling */
     .masonry-grid {
-        column-gap: 1.5rem;
+        column-gap: 0.7rem;
         columns: 1;
     }
     

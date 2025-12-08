@@ -37,7 +37,8 @@
                 </button>
             </div>
             
-            <form action="{{ route('superadmin.quotes.store') }}" method="POST" class="space-y-4">
+            <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+            <form action="{{ route($routePrefix . '.quotes.store') }}" method="POST" class="space-y-4">
                 @csrf
                 
                 <div>
@@ -107,29 +108,10 @@
         </div>
     </div>
 
-    <!-- Stats Bar -->
-    <div class="grid grid-cols-4 gap-3 mb-6">
-        <div class="bg-white border border-gray-200 rounded-lg p-4">
-            <div class="text-2xl font-bold text-gray-800">{{ $totalQuotes }}</div>
-            <div class="text-sm text-gray-600">All Quotes</div>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-lg p-4">
-            <div class="text-2xl font-bold text-green-600">{{ $approvedCount }}</div>
-            <div class="text-sm text-gray-600">Approved</div>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-lg p-4">
-            <div class="text-2xl font-bold text-yellow-600">{{ $pendingCount }}</div>
-            <div class="text-sm text-gray-600">Pending</div>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-lg p-4">
-            <div class="text-2xl font-bold text-red-600">{{ $rejectedCount }}</div>
-            <div class="text-sm text-gray-600">Rejected</div>
-        </div>
-    </div>
-
     <!-- Search and Filters -->
     <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
-        <form action="{{ route('superadmin.quotes') }}" method="GET" class="space-y-4">
+        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+        <form action="{{ route($routePrefix . '.quotes') }}" method="GET" class="space-y-4">
             <input type="hidden" name="per_page" value="{{ $perPage }}">
             
             <div class="flex flex-col md:flex-row gap-4">
@@ -164,7 +146,8 @@
                         Filter
                     </button>
                     
-                    <a href="{{ route('superadmin.quotes') }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk clear link -->
+                    <a href="{{ route($routePrefix . '.quotes') }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
                         Clear
                     </a>
                 </div>
@@ -234,8 +217,9 @@
                                 </span>
                                 
                                 <!-- Quick status buttons -->
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
                                 <div class="ml-2 flex space-x-1">
-                                    <form action="{{ route('superadmin.quotes.update', $quote->id) }}" method="POST">
+                                    <form action="{{ route($routePrefix . '.quotes.update', $quote->id) }}" method="POST">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="quote_text" value="{{ $quote->quote_text }}">
                                         <input type="hidden" name="source_id" value="{{ $quote->source_id }}">
@@ -247,7 +231,7 @@
                                         </button>
                                     </form>
                                     
-                                    <form action="{{ route('superadmin.quotes.update', $quote->id) }}" method="POST">
+                                    <form action="{{ route($routePrefix . '.quotes.update', $quote->id) }}" method="POST">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="quote_text" value="{{ $quote->quote_text }}">
                                         <input type="hidden" name="source_id" value="{{ $quote->source_id }}">
@@ -266,15 +250,15 @@
                         <td class="px-6 py-4">
                             <div class="flex items-center space-x-2">
                                 <!-- Edit -->
-                                <a href="{{ route('superadmin.quotes.edit', $quote->id) }}" 
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk edit link -->
+                                <a href="{{ route($routePrefix . '.quotes.edit', $quote->id) }}" 
                                    class="text-blue-600 hover:text-blue-800" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 
-
-                                
                                 <!-- Delete -->
-                                <form action="{{ route('superadmin.quotes.delete', $quote->id) }}" 
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk delete form -->
+                                <form action="{{ route($routePrefix . '.quotes.delete', $quote->id) }}" 
                                       method="POST" 
                                       onsubmit="return confirm('Delete this quote?')"
                                       class="inline">
@@ -290,37 +274,6 @@
                 </tbody>
             </table>
         </div>
-        
-        <!-- Pagination dengan Per Page Selector -->
-        <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <!-- Info -->
-                <div class="text-sm text-gray-700">
-                    Showing {{ $quotes->firstItem() }} to {{ $quotes->lastItem() }} of {{ $quotes->total() }} quotes
-                </div>
-                
-                <div class="flex items-center space-x-4">
-                    <!-- Per Page Selector -->
-                    <div class="flex items-center space-x-2">
-                        <span class="text-sm text-gray-600">Show:</span>
-                        <select onchange="changePerPage(this.value)" 
-                                class="px-2 py-1 border border-gray-300 rounded text-sm bg-white">
-                            <option value="10" {{ $perPage == 10 ? 'selected' : '' }}>10</option>
-                            <option value="20" {{ $perPage == 20 ? 'selected' : '' }}>20</option>
-                            <option value="50" {{ $perPage == 50 ? 'selected' : '' }}>50</option>
-                            <option value="100" {{ $perPage == 100 ? 'selected' : '' }}>100</option>
-                        </select>
-                        <span class="text-sm text-gray-600">per page</span>
-                    </div>
-                    
-                    <!-- Pagination Links -->
-                    <div>
-                        {{ $quotes->appends(['per_page' => $perPage])->links() }}
-                    </div>
-                </div>
-            </div>
-        </div>
-        
         @else
         <!-- Empty State -->
         <div class="p-8 text-center">

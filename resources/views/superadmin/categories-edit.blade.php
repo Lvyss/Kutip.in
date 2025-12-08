@@ -1,4 +1,10 @@
-@extends('layouts.superadmin')
+{{-- resources/views/admin/edit-category.blade.php --}}
+@php
+    $layout = auth()->user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin';
+    $routePrefix = auth()->user()->isSuperAdmin() ? 'superadmin' : 'admin';
+@endphp
+
+@extends($layout)
 
 @section('title', 'Edit Category')
 
@@ -10,7 +16,8 @@
             <nav class="flex mb-4" aria-label="Breadcrumb">
                 <ol class="flex items-center space-x-2">
                     <li>
-                        <a href="{{ route('superadmin.dashboard') }}" class="text-gray-400 hover:text-gray-500">
+                        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk dashboard link -->
+                        <a href="{{ route($routePrefix . '.dashboard') }}" class="text-gray-400 hover:text-gray-500">
                             <i class="fas fa-home"></i>
                         </a>
                     </li>
@@ -18,7 +25,8 @@
                         <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
                     </li>
                     <li>
-                        <a href="{{ route('superadmin.categories') }}" class="text-gray-400 hover:text-gray-500">
+                        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk categories link -->
+                        <a href="{{ route($routePrefix . '.categories') }}" class="text-gray-400 hover:text-gray-500">
                             Categories
                         </a>
                     </li>
@@ -52,7 +60,8 @@
             <div class="lg:col-span-2">
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                     <div class="p-6">
-                        <form action="{{ route('superadmin.categories.update', $category->id) }}" method="POST" id="editCategoryForm">
+                        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+                        <form action="{{ route($routePrefix . '.categories.update', $category->id) }}" method="POST" id="editCategoryForm">
                             @csrf
                             @method('PUT')
                             
@@ -125,8 +134,9 @@
                             
                             <!-- Action Buttons -->
                             <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk cancel link -->
                                 <a 
-                                    href="{{ route('superadmin.categories') }}" 
+                                    href="{{ route($routePrefix . '.categories') }}" 
                                     class="px-5 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition duration-150 ease-in-out"
                                 >
                                     Cancel
@@ -175,6 +185,7 @@
                 </div>
                 
 
+
                 <!-- Quotes Preview -->
                 @if($category->quotes()->count() > 0)
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -199,7 +210,8 @@
                             
                             @if($category->quotes()->count() > 3)
                             <div class="text-center pt-2">
-                                <a href="{{ route('superadmin.quotes') }}?category={{ $category->id }}" 
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk quotes link -->
+                                <a href="{{ route($routePrefix . '.quotes') }}?category={{ $category->id }}" 
                                    class="text-sm text-blue-600 hover:text-blue-800">
                                     View all {{ $category->quotes()->count() }} quotes →
                                 </a>
@@ -215,9 +227,81 @@
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.getElementById('editCategoryForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const name = document.querySelector('input[name="name"]').value.trim();
+            const statusSelected = document.querySelector('input[name="status"]:checked');
+            
+            if (!name) {
+                e.preventDefault();
+                showNotification('Category name is required', 'error');
+                document.querySelector('input[name="name"]').focus();
+                return false;
+            }
+            
+            if (!statusSelected) {
+                e.preventDefault();
+                showNotification('Please select a status', 'error');
+                return false;
+            }
+            
+            return true;
+        });
+    }
+    
     // Delete confirmation
-    window.confirmDelete = function() {
-        return confirm('Are you sure you want to delete this category?\n\nThis action cannot be undone.');
+    window.confirmDeleteCategory = function() {
+        const quoteCount = {{ $category->quotes()->count() }};
+        let message = 'Are you sure you want to delete this category?';
+        
+        if (quoteCount > 0) {
+            message += `\n\n⚠️ WARNING: ${quoteCount} quote${quoteCount > 1 ? 's' : ''} will have this category removed.`;
+        }
+        
+        message += '\n\nThis action cannot be undone.';
+        
+        return confirm(message);
     };
+    
+    // Notification function
+    function showNotification(message, type = 'info') {
+        // Remove existing notification
+        const existing = document.querySelector('.notification-toast');
+        if (existing) existing.remove();
+        
+        // Create notification
+        const notification = document.createElement('div');
+        notification.className = `notification-toast fixed top-4 right-4 px-4 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 translate-y-0 opacity-100 ${
+            type === 'error' ? 'bg-red-500 text-white' : 'bg-blue-500 text-white'
+        }`;
+        notification.innerHTML = `
+            <div class="flex items-center">
+                <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'info-circle'} mr-2"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.parentElement.remove()" class="ml-4">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 300);
+            }
+        }, 5000);
+    }
+});
 </script>
 @endsection

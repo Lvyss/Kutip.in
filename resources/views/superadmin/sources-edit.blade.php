@@ -1,4 +1,10 @@
-@extends('layouts.superadmin')
+{{-- resources/views/admin/edit-source.blade.php --}}
+@php
+    $layout = auth()->user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin';
+    $routePrefix = auth()->user()->isSuperAdmin() ? 'superadmin' : 'admin';
+@endphp
+
+@extends($layout)
 
 @section('title', 'Edit Source')
 @section('subtitle', 'Update source details')
@@ -11,7 +17,8 @@
             <nav class="flex mb-4" aria-label="Breadcrumb">
                 <ol class="flex items-center space-x-2">
                     <li>
-                        <a href="{{ route('superadmin.dashboard') }}" class="text-gray-400 hover:text-gray-500">
+                        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk dashboard link -->
+                        <a href="{{ route($routePrefix . '.dashboard') }}" class="text-gray-400 hover:text-gray-500">
                             <i class="fas fa-home"></i>
                         </a>
                     </li>
@@ -19,7 +26,8 @@
                         <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
                     </li>
                     <li>
-                        <a href="{{ route('superadmin.sources') }}" class="text-gray-400 hover:text-gray-500">
+                        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk sources link -->
+                        <a href="{{ route($routePrefix . '.sources') }}" class="text-gray-400 hover:text-gray-500">
                             Sources
                         </a>
                     </li>
@@ -53,7 +61,8 @@
             <div class="lg:col-span-2">
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                     <div class="p-6">
-                        <form action="{{ route('superadmin.sources.update', $source->id) }}" method="POST" enctype="multipart/form-data" id="editSourceForm">
+                        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+                        <form action="{{ route($routePrefix . '.sources.update', $source->id) }}" method="POST" enctype="multipart/form-data" id="editSourceForm">
                             @csrf
                             @method('PUT')
                             
@@ -72,41 +81,41 @@
                                     required>
                             </div>
                             
-<!-- Type Selection -->
-<div class="mb-6">
-    <label class="block text-sm font-medium text-gray-700 mb-2">
-        Type *
-    </label>
-    <div class="grid grid-cols-3 gap-2">
-        @php
-            $types = [
-                'book' => ['📚 Book', 'bg-blue-100 text-blue-800', 'border-blue-300'],
-                'movie' => ['🎬 Movie', 'bg-purple-100 text-purple-800', 'border-purple-300'],
-                'series' => ['📺 Series', 'bg-green-100 text-green-800', 'border-green-300'],
-                'anime' => ['🇯🇵 Anime', 'bg-red-100 text-red-800', 'border-red-300'],
-                'figure' => ['👤 Figure', 'bg-yellow-100 text-yellow-800', 'border-yellow-300'],
-                'game' => ['🎮 Game', 'bg-indigo-100 text-indigo-800', 'border-indigo-300'],
-            ];
-        @endphp
-        
-        @foreach($types as $typeValue => $typeInfo)
-        <label class="relative flex flex-col items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition duration-150 ease-in-out
-            {{ $source->type == $typeValue ? $typeInfo[2] . ' bg-opacity-20' : 'border-gray-200' }}">
-            <input 
-                type="radio" 
-                name="type" 
-                value="{{ $typeValue }}"
-                class="sr-only"
-                {{ old('type', $source->type) == $typeValue ? 'checked' : '' }}
-                required>
-            <div class="w-10 h-10 rounded-full {{ $typeInfo[1] }} flex items-center justify-center mb-2">
-                {{ substr($typeInfo[0], 0, 2) }}
-            </div>
-            <span class="text-sm font-medium text-gray-900">{{ str_replace(['📚 ', '🎬 ', '📺 ', '🇯🇵 ', '👤 ', '🎮 '], '', $typeInfo[0]) }}</span>
-        </label>
-        @endforeach
-    </div>
-</div>
+                            <!-- Type Selection -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Type *
+                                </label>
+                                <div class="grid grid-cols-3 gap-2">
+                                    @php
+                                        $types = [
+                                            'book' => ['📚 Book', 'bg-blue-100 text-blue-800', 'border-blue-300'],
+                                            'movie' => ['🎬 Movie', 'bg-purple-100 text-purple-800', 'border-purple-300'],
+                                            'series' => ['📺 Series', 'bg-green-100 text-green-800', 'border-green-300'],
+                                            'anime' => ['🇯🇵 Anime', 'bg-red-100 text-red-800', 'border-red-300'],
+                                            'figure' => ['👤 Figure', 'bg-yellow-100 text-yellow-800', 'border-yellow-300'],
+                                            'game' => ['🎮 Game', 'bg-indigo-100 text-indigo-800', 'border-indigo-300'],
+                                        ];
+                                    @endphp
+                                    
+                                    @foreach($types as $typeValue => $typeInfo)
+                                    <label class="relative flex flex-col items-center p-4 border rounded-lg cursor-pointer hover:bg-gray-50 transition duration-150 ease-in-out
+                                        {{ $source->type == $typeValue ? $typeInfo[2] . ' bg-opacity-20' : 'border-gray-200' }}">
+                                        <input 
+                                            type="radio" 
+                                            name="type" 
+                                            value="{{ $typeValue }}"
+                                            class="sr-only"
+                                            {{ old('type', $source->type) == $typeValue ? 'checked' : '' }}
+                                            required>
+                                        <div class="w-10 h-10 rounded-full {{ $typeInfo[1] }} flex items-center justify-center mb-2">
+                                            {{ substr($typeInfo[0], 0, 2) }}
+                                        </div>
+                                        <span class="text-sm font-medium text-gray-900">{{ str_replace(['📚 ', '🎬 ', '📺 ', '🇯🇵 ', '👤 ', '🎮 '], '', $typeInfo[0]) }}</span>
+                                    </label>
+                                    @endforeach
+                                </div>
+                            </div>
                             
                             <!-- Description -->
                             <div class="mb-6">
@@ -161,7 +170,7 @@
                                             
                                             <div class="flex-1">
                                                 <p class="text-sm text-gray-600">Or use URL instead:</p>
-                                                <input type="url" name="cover_image_url" 
+                                                <input type="text" name="cover_image_url" 
                                                     value="{{ old('cover_image_url', $source->cover_image_url) }}"
                                                     class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg"
                                                     placeholder="https://example.com/image.jpg">
@@ -225,8 +234,9 @@
                             
                             <!-- Action Buttons -->
                             <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk cancel link -->
                                 <a 
-                                    href="{{ route('superadmin.sources') }}" 
+                                    href="{{ route($routePrefix . '.sources') }}" 
                                     class="px-5 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition duration-150 ease-in-out"
                                 >
                                     Cancel
@@ -274,7 +284,7 @@
                     </div>
                 </div>
                 
- 
+
                 
                 <!-- Quotes Preview -->
                 @if($source->quotes()->count() > 0)
@@ -300,7 +310,8 @@
                             
                             @if($source->quotes()->count() > 3)
                             <div class="text-center pt-2">
-                                <a href="{{ route('superadmin.quotes') }}?source={{ $source->id }}" 
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk quotes link -->
+                                <a href="{{ route($routePrefix . '.quotes') }}?source={{ $source->id }}" 
                                    class="text-sm text-blue-600 hover:text-blue-800">
                                     View all {{ $source->quotes()->count() }} quotes →
                                 </a>
@@ -421,8 +432,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Delete confirmation
-    window.confirmDelete = function() {
-        return confirm('Are you sure you want to delete this source?\n\nThis action cannot be undone.');
+    window.confirmDeleteSource = function() {
+        const quoteCount = {{ $source->quotes()->count() }};
+        let message = 'Are you sure you want to delete this source?';
+        
+        if (quoteCount > 0) {
+            message += `\n\n⚠️ WARNING: This will also delete ${quoteCount} associated quote${quoteCount > 1 ? 's' : ''}.`;
+        }
+        
+        message += '\n\nThis action cannot be undone.';
+        
+        return confirm(message);
     };
     
     // Notification function

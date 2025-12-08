@@ -19,10 +19,9 @@ class UserController extends Controller
     /**
      * WELCOME PAGE - Untuk guest (belum login)
      */
-    public function welcome(Request $request)
-    {
-
-        // ✅ TAMBAH CHECK JIKA SUDAH LOGIN
+public function welcome(Request $request)
+{
+    // ✅ TAMBAH CHECK JIKA SUDAH LOGIN
     if (Auth::check()) {
         $user = Auth::user();
         if ($user->isSuperAdmin()) {
@@ -34,56 +33,11 @@ class UserController extends Controller
         }
     }
 
-        $query = Quote::where('status', 'approved')
-            ->with(['source', 'category', 'postedBy']);
-        
-        // Search by quote text
-        if ($request->has('search') && $request->search != '') {
-            $query->where(function($q) use ($request) {
-                $q->where('quote_text', 'like', '%' . $request->search . '%')
-                  ->orWhereHas('source', function($sq) use ($request) {
-                      $sq->where('title', 'like', '%' . $request->search . '%');
-                  })
-                  ->orWhereHas('postedBy', function($pq) use ($request) {
-                      $pq->where('username', 'like', '%' . $request->search . '%');
-                  });
-            });
-        }
-        
-        // Filter by source type
-        if ($request->has('source_type') && $request->source_type != '') {
-            $query->whereHas('source', function($q) use ($request) {
-                $q->where('type', $request->source_type);
-            });
-        }
-        
-        // Filter by category
-        if ($request->has('category') && $request->category != '') {
-            $query->whereHas('category', function($q) use ($request) {
-                $q->where('slug', $request->category);
-            });
-        }
-        
-        // Untuk welcome page, ambil lebih banyak quotes (misal 15)
-        $quotes = $query->inRandomOrder()->paginate(15);
-        
-        // Get all categories for dropdown
-        $categories = Category::where('status', 'approved')->get();
-        
-        // Hitung total quotes untuk display
-        $totalQuotes = Quote::where('status', 'approved')->count();
-        $totalCategories = $categories->count();
-        
-        return view('welcome', compact('quotes', 'categories', 'totalQuotes', 'totalCategories'));
-    }
-
-public function dashboard(Request $request)
-{
     $query = Quote::where('status', 'approved')
         ->with(['source', 'category', 'postedBy']);
     
     // Search by quote text
-    if ($request->has('search') && $request->search != '') {
+    if ($request->filled('search')) {
         $query->where(function($q) use ($request) {
             $q->where('quote_text', 'like', '%' . $request->search . '%')
               ->orWhereHas('source', function($sq) use ($request) {
@@ -95,15 +49,64 @@ public function dashboard(Request $request)
         });
     }
     
-    // Filter by source type
-    if ($request->has('source_type') && $request->source_type != '') {
-        $query->whereHas('source', function($q) use ($request) {
-            $q->where('type', $request->source_type);
+    // PERBAIKI INI JUGA DI WELCOME PAGE
+    $sourceType = $request->input('type', $request->input('source_type'));
+    
+    if (!empty($sourceType)) {
+        $query->whereHas('source', function($q) use ($sourceType) {
+            $q->where('type', $sourceType);
         });
     }
     
     // Filter by category
-    if ($request->has('category') && $request->category != '') {
+    if ($request->filled('category')) {
+        $query->whereHas('category', function($q) use ($request) {
+            $q->where('slug', $request->category);
+        });
+    }
+    
+    // Untuk welcome page, ambil lebih banyak quotes (misal 15)
+    $quotes = $query->inRandomOrder()->paginate(15);
+    
+    // Get all categories for dropdown
+    $categories = Category::where('status', 'approved')->get();
+    
+    // Hitung total quotes untuk display
+    $totalQuotes = Quote::where('status', 'approved')->count();
+    $totalCategories = $categories->count();
+    
+    return view('welcome', compact('quotes', 'categories', 'totalQuotes', 'totalCategories'));
+}
+
+public function dashboard(Request $request)
+{
+    $query = Quote::where('status', 'approved')
+        ->with(['source', 'category', 'postedBy']);
+    
+    // Search by quote text
+    if ($request->filled('search')) {
+        $query->where(function($q) use ($request) {
+            $q->where('quote_text', 'like', '%' . $request->search . '%')
+              ->orWhereHas('source', function($sq) use ($request) {
+                  $sq->where('title', 'like', '%' . $request->search . '%');
+              })
+              ->orWhereHas('postedBy', function($pq) use ($request) {
+                  $pq->where('username', 'like', '%' . $request->search . '%');
+              });
+        });
+    }
+    
+    // PERBAIKI: Handle kedua kemungkinan (type dan source_type)
+    $sourceType = $request->input('type', $request->input('source_type'));
+    
+    if (!empty($sourceType)) {
+        $query->whereHas('source', function($q) use ($sourceType) {
+            $q->where('type', $sourceType);
+        });
+    }
+    
+    // Filter by category
+    if ($request->filled('category')) {
         $query->whereHas('category', function($q) use ($request) {
             $q->where('slug', $request->category);
         });

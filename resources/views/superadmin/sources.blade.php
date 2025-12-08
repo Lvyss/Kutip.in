@@ -1,5 +1,4 @@
-
-{{-- resources/views/superadmin/requests.blade.php --}}
+{{-- resources/views/admin/sources.blade.php --}}
 @php
     $layout = auth()->user()->isSuperAdmin() ? 'layouts.superadmin' : 'layouts.admin';
     $routePrefix = auth()->user()->isSuperAdmin() ? 'superadmin' : 'admin';
@@ -38,7 +37,8 @@
                 </button>
             </div>
             
-            <form action="{{ route('superadmin.sources.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+            <form action="{{ route($routePrefix . '.sources.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 
                 <div>
@@ -49,20 +49,19 @@
                         required>
                 </div>
                 
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Type *</label>
-        <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
-            <option value="">Select Type</option>
-            <option value="book">Book</option>
-            <option value="movie">Movie</option>
-            <option value="series">Series</option>
-            <option value="anime">Anime</option>
-            <option value="figure">Figure</option>
-            <option value="game">Game</option>
-        </select>
-    </div>
-    <!-- Rest of the form... -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Type *</label>
+                        <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                            <option value="">Select Type</option>
+                            <option value="book">Book</option>
+                            <option value="movie">Movie</option>
+                            <option value="series">Series</option>
+                            <option value="anime">Anime</option>
+                            <option value="figure">Figure</option>
+                            <option value="game">Game</option>
+                        </select>
+                    </div>
                     
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
@@ -152,51 +151,50 @@
         </div>
     </div>
 
-<!-- Type Stats -->
-<div class="grid grid-cols-6 gap-2 mb-6">
-    @foreach($typeCounts as $type => $count)
-    <div class="bg-white border border-gray-200 rounded-lg p-3 text-center">
-        <div class="text-lg font-bold 
-            {{ $type == 'book' ? 'text-blue-600' : 
-               ($type == 'movie' ? 'text-purple-600' :
-               ($type == 'series' ? 'text-green-600' :
-               ($type == 'anime' ? 'text-red-600' :
-               ($type == 'figure' ? 'text-yellow-600' : 'text-gray-600')))) }}">
-            {{ $count }}
-        </div>
-        <div class="text-xs text-gray-600 capitalize">{{ $type }}</div>
-    </div>
-    @endforeach
-</div>
-
-<!-- Search and Filters -->
-<div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
-    <form action="{{ route('superadmin.sources') }}" method="GET" class="space-y-4">
-        <input type="hidden" name="per_page" value="{{ $perPage }}">
-        
-        <div class="flex flex-col md:flex-row gap-4">
-            <!-- Search -->
-            <div class="flex-1">
-                <input type="text" 
-                       name="search" 
-                       value="{{ request('search') }}"
-                       placeholder="Search sources..." 
-                       class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+    <!-- Type Stats -->
+    <div class="grid grid-cols-6 gap-2 mb-6">
+        @foreach($typeCounts as $type => $count)
+        <div class="bg-white border border-gray-200 rounded-lg p-3 text-center">
+            <div class="text-lg font-bold 
+                {{ $type == 'book' ? 'text-blue-600' : 
+                   ($type == 'movie' ? 'text-purple-600' :
+                   ($type == 'series' ? 'text-green-600' :
+                   ($type == 'anime' ? 'text-red-600' :
+                   ($type == 'figure' ? 'text-yellow-600' : 'text-gray-600')))) }}">
+                {{ $count }}
             </div>
+            <div class="text-xs text-gray-600 capitalize">{{ $type }}</div>
+        </div>
+        @endforeach
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="bg-white rounded-lg border border-gray-200 p-4 mb-6">
+        <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
+        <form action="{{ route($routePrefix . '.sources') }}" method="GET" class="space-y-4">
+            <input type="hidden" name="per_page" value="{{ $perPage }}">
             
-            <!-- Filters -->
-            <div class="flex flex-wrap gap-2">
-                <select name="type" class="px-3 py-2 border border-gray-300 rounded-lg">
-                    <option value="">All Types</option>
-                    <option value="book" {{ request('type') == 'book' ? 'selected' : '' }}>Book</option>
-                    <option value="movie" {{ request('type') == 'movie' ? 'selected' : '' }}>Movie</option>
-                    <option value="series" {{ request('type') == 'series' ? 'selected' : '' }}>Series</option>
-                    <option value="anime" {{ request('type') == 'anime' ? 'selected' : '' }}>Anime</option>
-                    <option value="figure" {{ request('type') == 'figure' ? 'selected' : '' }}>Figure</option>
-                    <option value="game" {{ request('type') == 'game' ? 'selected' : '' }}>Game</option>
-                </select>
+            <div class="flex flex-col md:flex-row gap-4">
+                <!-- Search -->
+                <div class="flex-1">
+                    <input type="text" 
+                           name="search" 
+                           value="{{ request('search') }}"
+                           placeholder="Search sources..." 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                </div>
                 
-                <!-- Rest of filters... -->
+                <!-- Filters -->
+                <div class="flex flex-wrap gap-2">
+                    <select name="type" class="px-3 py-2 border border-gray-300 rounded-lg">
+                        <option value="">All Types</option>
+                        <option value="book" {{ request('type') == 'book' ? 'selected' : '' }}>Book</option>
+                        <option value="movie" {{ request('type') == 'movie' ? 'selected' : '' }}>Movie</option>
+                        <option value="series" {{ request('type') == 'series' ? 'selected' : '' }}>Series</option>
+                        <option value="anime" {{ request('type') == 'anime' ? 'selected' : '' }}>Anime</option>
+                        <option value="figure" {{ request('type') == 'figure' ? 'selected' : '' }}>Figure</option>
+                        <option value="game" {{ request('type') == 'game' ? 'selected' : '' }}>Game</option>
+                    </select>
                     
                     <select name="status" class="px-3 py-2 border border-gray-300 rounded-lg">
                         <option value="">All Status</option>
@@ -209,7 +207,8 @@
                         Filter
                     </button>
                     
-                    <a href="{{ route('superadmin.sources') }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                    <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk clear link -->
+                    <a href="{{ route($routePrefix . '.sources') }}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
                         Clear
                     </a>
                 </div>
@@ -259,17 +258,16 @@
                         </td>
                         
                         <!-- Type -->
-<!-- Type -->
-<td class="px-6 py-4">
-    <span class="px-2 py-1 text-xs rounded-full 
-        {{ $source->type == 'book' ? 'bg-blue-100 text-blue-800' : 
-           ($source->type == 'movie' ? 'bg-purple-100 text-purple-800' :
-           ($source->type == 'series' ? 'bg-green-100 text-green-800' :
-           ($source->type == 'anime' ? 'bg-red-100 text-red-800' :
-           ($source->type == 'figure' ? 'bg-yellow-100 text-yellow-800' : 'bg-indigo-100 text-indigo-800')))) }}">
-        {{ ucfirst($source->type) }}
-    </span>
-</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 text-xs rounded-full 
+                                {{ $source->type == 'book' ? 'bg-blue-100 text-blue-800' : 
+                                   ($source->type == 'movie' ? 'bg-purple-100 text-purple-800' :
+                                   ($source->type == 'series' ? 'bg-green-100 text-green-800' :
+                                   ($source->type == 'anime' ? 'bg-red-100 text-red-800' :
+                                   ($source->type == 'figure' ? 'bg-yellow-100 text-yellow-800' : 'bg-indigo-100 text-indigo-800')))) }}">
+                                {{ ucfirst($source->type) }}
+                            </span>
+                        </td>
                         
                         <!-- Added By -->
                         <td class="px-6 py-4">
@@ -286,8 +284,9 @@
                                 </span>
                                 
                                 <!-- Quick status buttons -->
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk form action -->
                                 <div class="ml-2 flex space-x-1">
-                                    <form action="{{ route('superadmin.sources.update', $source->id) }}" method="POST">
+                                    <form action="{{ route($routePrefix . '.sources.update', $source->id) }}" method="POST">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="title" value="{{ $source->title }}">
                                         <input type="hidden" name="type" value="{{ $source->type }}">
@@ -298,7 +297,7 @@
                                         </button>
                                     </form>
                                     
-                                    <form action="{{ route('superadmin.sources.update', $source->id) }}" method="POST">
+                                    <form action="{{ route($routePrefix . '.sources.update', $source->id) }}" method="POST">
                                         @csrf @method('PUT')
                                         <input type="hidden" name="title" value="{{ $source->title }}">
                                         <input type="hidden" name="type" value="{{ $source->type }}">
@@ -316,13 +315,15 @@
                         <td class="px-6 py-4">
                             <div class="flex items-center space-x-2">
                                 <!-- Edit -->
-                                <a href="{{ route('superadmin.sources.edit', $source->id) }}" 
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk edit link -->
+                                <a href="{{ route($routePrefix . '.sources.edit', $source->id) }}" 
                                    class="text-blue-600 hover:text-blue-800" title="Edit">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 
                                 <!-- Delete -->
-                                <form action="{{ route('superadmin.sources.delete', $source->id) }}" 
+                                <!-- PERBAIKAN DI SINI: Gunakan $routePrefix untuk delete form -->
+                                <form action="{{ route($routePrefix . '.sources.delete', $source->id) }}" 
                                       method="POST" 
                                       onsubmit="return confirm('Delete this source?')"
                                       class="inline">

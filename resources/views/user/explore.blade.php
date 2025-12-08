@@ -8,8 +8,8 @@
     {{-- 1. HERO SECTION (Logo Kutipin dan Slogan - Sesuai Gambar Model) --}}
     <div class="text-center mb-4 pt-4 pb-4">
         {{-- Menggunakan logo dari /storage/img/Kutip.in.png seperti yang kamu sebutkan --}}
-        <img src="{{ asset('/storage/img/Kutip.in.png') }}" alt="Kutipin Logo" class="h-10 w-auto mx-auto mb-2">
-        <h1 class="text-xl font-medium text-gray-700">The Mindful Collector of Verified Words</h1>
+        <img src="{{ asset('https://res.cloudinary.com/dq0kdch2r/image/upload/v1765085967/Asset_32x_1-removebg-preview_lwtx2m.png') }}" alt="Kutipin Logo" class="h-16 w-auto mx-auto mb-2">
+        <h1 class="text-2xl  text-[#35302D]">The Mindful Collector of Verified Words</h1>
     </div>
 
     {{-- KUNCI PERUBAHAN: DIV PUTIH PEMBUNGKUS BESAR DENGAN SHADOW --}}
@@ -105,9 +105,9 @@
                     @endphp
                     
                     <a href="{{ route('user.explore.category', $categorySlug) ?? '#' }}" 
-                       class="{{ $bgColor }} text-white rounded-lg p-5 flex items-center justify-center text-center shadow-md 
+                       class="{{ $bgColor }}  rounded-lg p-5 flex items-center justify-center text-center shadow-md 
                               hover:shadow-lg transition-all h-20 transform hover:scale-[1.02]">
-                        <h3 class="font-semibold text-base md:text-lg leading-tight">{{ $categoryName }}</h3>
+                        <h3 class="font-semibold text-white text-base md:text-lg leading-tight">{{ $categoryName }}</h3>
                     </a>
                 @endforeach
             </div>
