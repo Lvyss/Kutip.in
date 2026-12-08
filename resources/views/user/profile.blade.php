@@ -221,11 +221,6 @@
                             {{-- Action Buttons (hanya untuk pending) --}}
                             @if($quote->status == 'pending')
                             <div class="flex items-center space-x-2">
-                                <a href="{{ route('user.quote.edit', $quote->id) }}" 
-                                    class="text-xs text-gray-600 hover:text-yellow-600 transition-colors" 
-                                    title="Edit">
-                                    <i class="fas fa-edit"></i>
-                                </a>
                                 <form action="{{ route('user.quote.delete', $quote->id) }}" method="POST" 
                                         onsubmit="return confirm('Hapus kutipan ini? Tindakan ini tidak dapat diurungkan.')" class="inline">
                                     @csrf

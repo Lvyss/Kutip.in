@@ -124,8 +124,6 @@ Route::middleware(['auth', 'check.banned', 'role:user'])->prefix('user')->name('
     Route::post('/submit/category', [SubmitController::class, 'submitCategory'])->name('submit.category');
     
     // Quote Management
-    Route::get('/quote/{id}/edit', [UserController::class, 'editQuote'])->name('quote.edit');
-    Route::put('/quote/{id}/update', [UserController::class, 'updateQuote'])->name('quote.update');
     Route::delete('/quote/{id}/delete', [UserController::class, 'deleteQuote'])->name('quote.delete');
 });
 

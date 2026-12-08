@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('sources', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->enum('type', ['book', 'movie', 'figure', 'manga', 'other']);
+            $table->enum('type', ['book', 'movie', 'series', 'anime', 'figure', 'game']);
             $table->text('description')->nullable();
             $table->string('cover_image_url')->nullable();
             $table->foreignId('added_by')->constrained('users')->onDelete('cascade');

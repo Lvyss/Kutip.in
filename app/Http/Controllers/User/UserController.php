@@ -363,11 +363,11 @@ public function updateProfile(Request $request)
         'username' => 'required|string|max:50|unique:users,username,' . $user->id,
         'email' => 'required|email|unique:users,email,' . $user->id,
         'bio' => 'nullable|string|max:500',
-        'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120', // Tambah webp, naikkan limit ke 5MB
     ], [
         'username.unique' => 'Username sudah digunakan',
         'email.unique' => 'Email sudah digunakan',
-        'avatar.max' => 'Ukuran avatar maksimal 2MB',
+        'avatar.max' => 'Ukuran avatar maksimal 5MB',
     ]);
     
     if ($validator->fails()) {
@@ -382,18 +382,52 @@ public function updateProfile(Request $request)
         'bio' => $request->bio,
     ];
     
-    // Handle avatar upload - SAMA SEPERTI SOURCE
+    // Handle avatar upload ke Cloudinary
     if ($request->hasFile('avatar')) {
-        // Delete old avatar if exists
+        // Setup Cloudinary
+        $cloudinary = new \Cloudinary\Cloudinary([
+            'cloud' => [
+                'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+                'api_key'    => env('CLOUDINARY_API_KEY'),
+                'api_secret' => env('CLOUDINARY_API_SECRET'),
+            ],
+            'url' => [
+                'secure' => true
+            ]
+        ]);
+        
+        // Hapus avatar lama dari Cloudinary jika ada
         if ($user->avatar_url) {
-            // Hapus file dari storage
-            $oldPath = str_replace('/storage/', '', $user->avatar_url);
-            Storage::disk('public')->delete($oldPath);
+            try {
+                // Extract public_id dari URL Cloudinary
+                $urlParts = parse_url($user->avatar_url);
+                $path = pathinfo($urlParts['path']);
+                $publicId = $path['filename'];
+                
+                // Jika ada folder di URL
+                if (strpos($urlParts['path'], 'avatars/') !== false) {
+                    $publicId = 'avatars/' . $path['filename'];
+                }
+                
+                $cloudinary->uploadApi()->destroy($publicId);
+            } catch (\Exception $e) {
+                \Log::error('Failed to delete Cloudinary avatar: ' . $e->getMessage());
+            }
         }
         
-        // Simpan file baru
-        $path = $request->file('avatar')->store('avatars', 'public');
-        $data['avatar_url'] = Storage::url($path); // Akan menghasilkan: /storage/avatars/filename.png
+        // Upload avatar baru ke Cloudinary
+        $uploadResult = $cloudinary->uploadApi()->upload(
+            $request->file('avatar')->getRealPath(),
+            [
+                'folder' => 'avatars',
+                'public_id' => 'avatar_' . $user->id . '_' . time() . '_' . uniqid(),
+                'transformation' => [
+                    ['width' => 500, 'height' => 500, 'crop' => 'fill', 'gravity' => 'face']
+                ]
+            ]
+        );
+        
+        $data['avatar_url'] = $uploadResult['secure_url'];
     }
     
     $user->update($data);
@@ -470,43 +504,5 @@ public function updateProfile(Request $request)
         return redirect()->route('user.profile')
             ->with('success', 'Kutipan berhasil dihapus');
     }
-    
-    // Edit My Quote (if pending)
-    public function editQuote($id)
-    {
-        $quote = Quote::where('id', $id)
-            ->where('posted_by', auth()->id())
-            ->where('status', 'pending')
-            ->with(['source', 'category'])
-            ->firstOrFail();
-            
-        $approved_categories = Category::where('status', 'approved')->get();
-        $approved_sources = Source::where('status', 'approved')->get();
-        
-        return view('user.quote-edit', compact('quote', 'approved_categories', 'approved_sources'));
-    }
-    
-    // Update Quote
-    public function updateQuote(Request $request, $id)
-    {
-        $quote = Quote::where('id', $id)
-            ->where('posted_by', auth()->id())
-            ->where('status', 'pending')
-            ->firstOrFail();
-            
-        $request->validate([
-            'quote_text' => 'required|string|max:1000',
-            'source_id' => 'required|exists:sources,id',
-            'category_id' => 'required|exists:categories,id',
-        ]);
-        
-        $quote->update([
-            'quote_text' => $request->quote_text,
-            'source_id' => $request->source_id,
-            'category_id' => $request->category_id,
-        ]);
-        
-        return redirect()->route('user.profile')
-            ->with('success', 'Kutipan berhasil diperbarui!');
-    }
+
 }

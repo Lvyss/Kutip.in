@@ -8,7 +8,7 @@ use App\Models\Source;
 use App\Models\User;
 use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Cloudinary\Cloudinary;
 
 class RequestController extends Controller
 {
@@ -209,38 +209,58 @@ class RequestController extends Controller
         ));
     }
     
-    public function storeSource(Request $request)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'type' => 'required|in:' . implode(',', $this->validTypes),
-            'description' => 'nullable|string|max:2000',
-            'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
-            'cover_image_url' => 'nullable|string',
-            'status' => 'required|in:pending,approved,rejected',
-            'added_by' => 'required|exists:users,id'
+public function storeSource(Request $request)
+{
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'type' => 'required|in:' . implode(',', $this->validTypes),
+        'description' => 'nullable|string|max:2000',
+        'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
+        'cover_image_url' => 'nullable|string',
+        'status' => 'required|in:pending,approved,rejected',
+        'added_by' => 'required|exists:users,id'
+    ]);
+    
+    $data = [
+        'title' => $request->title,
+        'type' => $request->type,
+        'description' => $request->description,
+        'added_by' => $request->added_by,
+        'status' => $request->status
+    ];
+    
+    // Handle file upload to Cloudinary
+    if ($request->hasFile('cover_image')) {
+        // Setup Cloudinary
+        $cloudinary = new Cloudinary([
+            'cloud' => [
+                'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+                'api_key'    => env('CLOUDINARY_API_KEY'),
+                'api_secret' => env('CLOUDINARY_API_SECRET'),
+            ],
+            'url' => [
+                'secure' => true
+            ]
         ]);
         
-        $data = [
-            'title' => $request->title,
-            'type' => $request->type,
-            'description' => $request->description,
-            'added_by' => $request->added_by,
-            'status' => $request->status
-        ];
+        // Upload ke Cloudinary - INI YANG BERBEDA
+        $uploadResult = $cloudinary->uploadApi()->upload(
+            $request->file('cover_image')->getRealPath(),
+            [
+                'folder' => 'sources',
+                'public_id' => 'source_' . time() . '_' . uniqid(),
+            ]
+        );
         
-        // Handle file upload
-        if ($request->hasFile('cover_image')) {
-            $imagePath = $request->file('cover_image')->store('sources', 'public');
-            $data['cover_image_url'] = '/storage/' . $imagePath;
-        } elseif ($request->cover_image_url) {
-            $data['cover_image_url'] = $request->cover_image_url;
-        }
-        
-        Source::create($data);
-        
-        return back()->with('success', 'Source created successfully!');
+        $data['cover_image_url'] = $uploadResult['secure_url'];
+    } elseif ($request->filled('cover_image_url')) {
+        $data['cover_image_url'] = $request->cover_image_url;
     }
+    
+    Source::create($data);
+    
+    return back()->with('success', 'Source created successfully!');
+}
     
     public function editSource($id)
     {
@@ -253,94 +273,155 @@ class RequestController extends Controller
         return view('superadmin.sources-edit', compact('source', 'users'));
     }
     
-    public function updateSource(Request $request, $id)
-    {
-        $source = Source::findOrFail($id);
-        
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'type' => 'required|in:' . implode(',', $this->validTypes),
-            'description' => 'nullable|string|max:2000',
-            'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
-            'cover_image_url' => 'nullable|string',
-            'status' => 'required|in:pending,approved,rejected'
+public function updateSource(Request $request, $id)
+{
+    $source = Source::findOrFail($id);
+    
+    $request->validate([
+        'title' => 'required|string|max:255',
+        'type' => 'required|in:' . implode(',', $this->validTypes),
+        'description' => 'nullable|string|max:2000',
+        'cover_image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:5120',
+        'cover_image_url' => 'nullable|string',
+        'status' => 'required|in:pending,approved,rejected'
+    ]);
+    
+    $updateData = [
+        'title' => $request->title,
+        'type' => $request->type,
+        'description' => $request->description,
+        'status' => $request->status
+    ];
+    
+    // Handle file upload to Cloudinary
+    if ($request->hasFile('cover_image')) {
+        // Setup Cloudinary
+        $cloudinary = new Cloudinary([
+            'cloud' => [
+                'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+                'api_key'    => env('CLOUDINARY_API_KEY'),
+                'api_secret' => env('CLOUDINARY_API_SECRET'),
+            ],
+            'url' => [
+                'secure' => true
+            ]
         ]);
         
-        $updateData = [
-            'title' => $request->title,
-            'type' => $request->type,
-            'description' => $request->description,
-            'status' => $request->status
-        ];
+        // Hapus gambar lama dari Cloudinary jika ada
+        if ($source->cover_image_url) {
+            try {
+                // Extract public_id dari URL Cloudinary
+                $urlParts = parse_url($source->cover_image_url);
+                $path = pathinfo($urlParts['path']);
+                $publicId = $path['filename'];
+                
+                // Jika ada folder di URL
+                if (strpos($urlParts['path'], 'sources/') !== false) {
+                    $publicId = 'sources/' . $path['filename'];
+                }
+                
+                $cloudinary->uploadApi()->destroy($publicId);
+            } catch (\Exception $e) {
+                // Log error tapi lanjutkan
+                \Log::error('Failed to delete Cloudinary image: ' . $e->getMessage());
+            }
+        }
         
-        // Handle file upload
-        if ($request->hasFile('cover_image')) {
-            // Delete old image if exists
-            if ($source->cover_image_url && str_contains($source->cover_image_url, '/storage/sources/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $source->cover_image_url));
+        // Upload gambar baru ke Cloudinary
+        $uploadResult = $cloudinary->uploadApi()->upload(
+            $request->file('cover_image')->getRealPath(),
+            [
+                'folder' => 'sources',
+                'public_id' => 'source_' . time() . '_' . uniqid(),
+            ]
+        );
+        
+        $updateData['cover_image_url'] = $uploadResult['secure_url'];
+    } elseif ($request->filled('cover_image_url')) {
+        $updateData['cover_image_url'] = $request->cover_image_url;
+    }
+    
+    $source->update($updateData);
+    
+    return back()->with('success', 'Source updated successfully!');
+}
+    
+public function deleteSource($id)
+{
+    $source = Source::findOrFail($id);
+    
+    // Cek jika source punya quotes
+    if ($source->quotes()->count() > 0) {
+        return back()->with('error', 'Cannot delete source that has quotes!');
+    }
+    
+    // Delete image from Cloudinary if exists
+    if ($source->cover_image_url) {
+        try {
+            // Setup Cloudinary
+            $cloudinary = new Cloudinary([
+                'cloud' => [
+                    'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+                    'api_key'    => env('CLOUDINARY_API_KEY'),
+                    'api_secret' => env('CLOUDINARY_API_SECRET'),
+                ],
+                'url' => [
+                    'secure' => true
+                ]
+            ]);
+            
+            // Extract public_id dari URL Cloudinary
+            $urlParts = parse_url($source->cover_image_url);
+            $path = pathinfo($urlParts['path']);
+            $publicId = $path['filename'];
+            
+            // Jika ada folder di URL
+            if (strpos($urlParts['path'], 'sources/') !== false) {
+                $publicId = 'sources/' . $path['filename'];
             }
             
-            $imagePath = $request->file('cover_image')->store('sources', 'public');
-            $updateData['cover_image_url'] = '/storage/' . $imagePath;
-        } elseif ($request->has('cover_image_url')) {
-            $updateData['cover_image_url'] = $request->cover_image_url;
+            $cloudinary->uploadApi()->destroy($publicId);
+        } catch (\Exception $e) {
+            \Log::error('Failed to delete Cloudinary image: ' . $e->getMessage());
         }
-        
-        $source->update($updateData);
-        
-       return back()->with('success', 'Source updated successfully!');
     }
     
-    public function deleteSource($id)
-    {
-        $source = Source::findOrFail($id);
-        
-        // Cek jika source punya quotes
-        if ($source->quotes()->count() > 0) {
-            return back()->with('error', 'Cannot delete source that has quotes!');
-        }
-        
-        // Delete image file if exists
-        if ($source->cover_image_url && str_contains($source->cover_image_url, '/storage/sources/')) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $source->cover_image_url));
-        }
-        
-        $source->delete();
-        return back()->with('success', 'Source deleted successfully!');
-    }
+    $source->delete();
+    return back()->with('success', 'Source deleted successfully!');
+}
 
     // CRUD Categories
-public function categories()
-{
-    $perPage = request('per_page', 20);
-    
-    $categories = Category::with(['addedBy'])
-        ->withCount('quotes')
-        ->when(request('search'), function($query, $search) {
-            $query->where('name', 'like', "%{$search}%")
-                  ->orWhere('slug', 'like', "%{$search}%");
-        })
-        ->when(request('status'), function($query, $status) {
-            $query->where('status', $status);
-        })
-        ->orderBy('created_at', 'desc')
-        ->paginate($perPage);
-    
-    // Counts
-    $totalCategories = Category::count();
-    $approvedCount = Category::where('status', 'approved')->count();
-    $pendingCount = Category::where('status', 'pending')->count();
-    $rejectedCount = Category::where('status', 'rejected')->count();
-    
-    return view('superadmin.categories', compact(
-        'categories',
-        'totalCategories',
-        'approvedCount',
-        'pendingCount',
-        'rejectedCount',
-        'perPage' // JANGAN LUPA INI!
-    ));
-}
+    public function categories()
+    {
+        $perPage = request('per_page', 20);
+        
+        $categories = Category::with(['addedBy'])
+            ->withCount('quotes')
+            ->when(request('search'), function($query, $search) {
+                $query->where('name', 'like', "%{$search}%")
+                      ->orWhere('slug', 'like', "%{$search}%");
+            })
+            ->when(request('status'), function($query, $status) {
+                $query->where('status', $status);
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+        
+        // Counts
+        $totalCategories = Category::count();
+        $approvedCount = Category::where('status', 'approved')->count();
+        $pendingCount = Category::where('status', 'pending')->count();
+        $rejectedCount = Category::where('status', 'rejected')->count();
+        
+        return view('superadmin.categories', compact(
+            'categories',
+            'totalCategories',
+            'approvedCount',
+            'pendingCount',
+            'rejectedCount',
+            'perPage'
+        ));
+    }
 
     public function storeCategory(Request $request)
     {
